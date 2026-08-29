@@ -134,4 +134,26 @@ describe('POST /api/carbon/calculate', () => {
 
     expect(response.status).toBe(413);
   });
+
+  it('rejects a distanceKm/weightTonnes combination that would overflow to Infinity, never returning null', async () => {
+    const response = await request(app)
+      .post('/api/carbon/calculate')
+      .send(validPayload({ distanceKm: 1e300, weightTonnes: 1e300 }));
+
+    expect(response.status).toBe(400);
+    expect(response.body.co2Kg).toBeUndefined();
+  });
+
+  it('sets baseline security headers (helmet) and hides X-Powered-By', async () => {
+    const response = await request(app).post('/api/carbon/calculate').send(validPayload());
+
+    expect(response.headers['x-powered-by']).toBeUndefined();
+    expect(response.headers['x-content-type-options']).toBe('nosniff');
+  });
+
+  it('exposes rate-limit headers on the API surface', async () => {
+    const response = await request(app).post('/api/carbon/calculate').send(validPayload());
+
+    expect(response.headers['ratelimit-limit']).toBeDefined();
+  });
 });

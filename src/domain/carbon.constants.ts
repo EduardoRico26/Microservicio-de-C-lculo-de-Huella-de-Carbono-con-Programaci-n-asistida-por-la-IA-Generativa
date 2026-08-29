@@ -16,4 +16,14 @@ export const MIN_EFFICIENCY_FACTOR = 0.5;
 export const MAX_EFFICIENCY_FACTOR = 1.5;
 export const STANDARD_EFFICIENCY_FACTOR = 1.0;
 
+/**
+ * Upper bounds for distance/weight, set well above any realistic cargo trip
+ * (largest cargo ships are ~250,000 t; this doubles that for margin).
+ * They also prevent distance * weight * factor from overflowing to
+ * `Infinity`, which JSON.stringify would otherwise silently serialize as
+ * `null`, masking a bad calculation as a successful 200 response.
+ */
+export const MAX_DISTANCE_KM = 1_000_000;
+export const MAX_WEIGHT_TONNES = 500_000;
+
 export const CO2_RESULT_DECIMAL_PLACES = 4;

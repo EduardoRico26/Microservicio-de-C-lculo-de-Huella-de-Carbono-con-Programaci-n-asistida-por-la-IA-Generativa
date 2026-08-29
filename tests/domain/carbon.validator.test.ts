@@ -42,6 +42,19 @@ describe('validateCarbonInput', () => {
         );
       }
     );
+
+    it('rejects distanceKm above the maximum bound with INVALID_DISTANCE', () => {
+      expect(() => validateCarbonInput(validRequest({ distanceKm: 1_000_001 }))).toThrowError(
+        expect.objectContaining({ code: 'INVALID_DISTANCE' })
+      );
+    });
+
+    it('rejects a distanceKm/weightTonnes combination that would overflow to Infinity', () => {
+      // weightTonnes is validated before distanceKm, so it is the first bound to trip.
+      expect(() =>
+        validateCarbonInput(validRequest({ distanceKm: 1e300, weightTonnes: 1e300 }))
+      ).toThrowError(expect.objectContaining({ code: 'INVALID_WEIGHT' }));
+    });
   });
 
   describe('weightTonnes', () => {

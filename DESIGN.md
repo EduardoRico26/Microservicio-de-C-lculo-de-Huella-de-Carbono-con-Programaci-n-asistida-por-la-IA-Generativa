@@ -14,6 +14,7 @@ CO2(kg) = distanciaKm * pesoToneladas * factorEmisionBase(vehiculo) * factorEfic
 | ELECTRIC | 0.045 |
 
 Rango válido de `factorEficiencia`: `[0.5, 1.5]` (1.0 = estándar).
+Límites superiores (añadidos en revisión de seguridad, ver CODE_REVIEW.md): `distanciaKm ≤ 1,000,000`, `pesoToneladas ≤ 500,000`, para evitar overflow a `Infinity` (que `JSON.stringify` serializa como `null`).
 
 ## Casos borde identificados
 - `distanciaKm <= 0` (incluye 0 y negativos) → `INVALID_DISTANCE`.

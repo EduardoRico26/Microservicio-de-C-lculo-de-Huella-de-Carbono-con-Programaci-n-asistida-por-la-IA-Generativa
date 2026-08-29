@@ -1,5 +1,10 @@
 import { InvalidCarbonInputError } from './errors/InvalidCarbonInputError';
-import { MAX_EFFICIENCY_FACTOR, MIN_EFFICIENCY_FACTOR } from './carbon.constants';
+import {
+  MAX_DISTANCE_KM,
+  MAX_EFFICIENCY_FACTOR,
+  MAX_WEIGHT_TONNES,
+  MIN_EFFICIENCY_FACTOR,
+} from './carbon.constants';
 import { CarbonCalculationRequest, ValidatedCarbonInput, VehicleType } from '../types/carbon.types';
 
 const SUPPORTED_VEHICLE_TYPES: ReadonlySet<string> = new Set(Object.values(VehicleType));
@@ -9,20 +14,20 @@ function isFiniteNumber(value: unknown): value is number {
 }
 
 function validateDistance(distanceKm: unknown): number {
-  if (!isFiniteNumber(distanceKm) || distanceKm <= 0) {
+  if (!isFiniteNumber(distanceKm) || distanceKm <= 0 || distanceKm > MAX_DISTANCE_KM) {
     throw new InvalidCarbonInputError(
       'INVALID_DISTANCE',
-      'distanceKm must be a finite number greater than 0.'
+      `distanceKm must be a finite number greater than 0 and at most ${MAX_DISTANCE_KM}.`
     );
   }
   return distanceKm;
 }
 
 function validateWeight(weightTonnes: unknown): number {
-  if (!isFiniteNumber(weightTonnes) || weightTonnes <= 0) {
+  if (!isFiniteNumber(weightTonnes) || weightTonnes <= 0 || weightTonnes > MAX_WEIGHT_TONNES) {
     throw new InvalidCarbonInputError(
       'INVALID_WEIGHT',
-      'weightTonnes must be a finite number greater than 0.'
+      `weightTonnes must be a finite number greater than 0 and at most ${MAX_WEIGHT_TONNES}.`
     );
   }
   return weightTonnes;

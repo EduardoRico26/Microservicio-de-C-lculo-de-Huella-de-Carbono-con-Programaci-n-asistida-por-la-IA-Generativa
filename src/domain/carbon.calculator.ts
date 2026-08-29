@@ -1,8 +1,9 @@
 import { BASE_EMISSION_FACTORS, CO2_RESULT_DECIMAL_PLACES } from './carbon.constants';
 import { CarbonCalculationResult, ValidatedCarbonInput } from '../types/carbon.types';
 
-function round(value: number, decimalPlaces: number): number {
-  const factor = 10 ** decimalPlaces;
+const CO2_ROUNDING_FACTOR = 10 ** CO2_RESULT_DECIMAL_PLACES;
+
+function round(value: number, factor: number): number {
   return Math.round(value * factor) / factor;
 }
 
@@ -16,7 +17,7 @@ export function calculateCarbonFootprint(input: ValidatedCarbonInput): CarbonCal
 
   const co2Kg = round(
     distanceKm * weightTonnes * baseEmissionFactor * efficiencyFactor,
-    CO2_RESULT_DECIMAL_PLACES
+    CO2_ROUNDING_FACTOR
   );
 
   return {

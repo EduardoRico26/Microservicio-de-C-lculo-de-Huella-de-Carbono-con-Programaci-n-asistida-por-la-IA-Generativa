@@ -1,14 +1,33 @@
 import express, { Express, NextFunction, Request, Response } from 'express';
+import helmet from 'helmet';
+import rateLimit from 'express-rate-limit';
 import { carbonRouter } from './routes/carbon.routes';
 
 // Caps the JSON request body to prevent abusive/oversized payloads.
 const JSON_BODY_SIZE_LIMIT = '10kb';
 const DEFAULT_PORT = 3000;
 
+// Basic DoS mitigation: caps requests per IP on the public API surface.
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX_REQUESTS_PER_WINDOW = 100;
+
 export function createApp(): Express {
   const app = express();
 
+  // Sets standard security headers (CSP, X-Content-Type-Options, no X-Powered-By, etc.).
+  app.use(helmet());
+
   app.use(express.json({ limit: JSON_BODY_SIZE_LIMIT }));
+
+  app.use(
+    '/api',
+    rateLimit({
+      windowMs: RATE_LIMIT_WINDOW_MS,
+      limit: RATE_LIMIT_MAX_REQUESTS_PER_WINDOW,
+      standardHeaders: true,
+      legacyHeaders: false,
+    })
+  );
 
   app.get('/health', (_req: Request, res: Response) => {
     res.status(200).json({ status: 'ok' });
